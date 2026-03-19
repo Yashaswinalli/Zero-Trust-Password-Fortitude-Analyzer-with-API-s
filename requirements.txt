@@ -1,0 +1,6 @@
+django>=4.2.0
+djangorestframework>=3.14.0
+django-cors-headers>=4.0.0
+requests>=2.31.0
+zxcvbn>=4.4.28
+pathlib>=1.0.1

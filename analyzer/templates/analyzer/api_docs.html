@@ -1,0 +1,305 @@
+{% extends 'analyzer/base.html' %}
+{% load static %}
+
+{% block title %}API Documentation — Zero Trust Password Fortitude Analysis{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1 class="page-title"><i class="fas fa-code"></i> REST API Documentation</h1>
+        <p class="page-subtitle">Integrate Zero Trust password analysis into your own applications</p>
+    </div>
+</section>
+
+<section class="api-docs-section">
+    <div class="container">
+        <div class="api-layout">
+
+            <!-- Sidebar Navigation -->
+            <nav class="api-sidebar">
+                <div class="glass-card sidebar-card">
+                    <h3><i class="fas fa-sitemap"></i> Endpoints</h3>
+                    <ul class="sidebar-links">
+                        <li><a href="#endpoint-analyze" class="sidebar-link active">POST /api/analyze/</a></li>
+                        <li><a href="#endpoint-history" class="sidebar-link">GET /api/history/</a></li>
+                        <li><a href="#endpoint-stats" class="sidebar-link">GET /api/stats/</a></li>
+                        <li><a href="#endpoint-logs" class="sidebar-link">GET /api/logs/</a></li>
+                        <li><a href="#live-tester" class="sidebar-link">🧪 Live Tester</a></li>
+                    </ul>
+                    <div class="api-base-url">
+                        <span class="label">Base URL</span>
+                        <code id="baseUrl">http://127.0.0.1:8000</code>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Main Content -->
+            <div class="api-content">
+
+                <!-- Analyze Endpoint -->
+                <div class="api-endpoint-card glass-card" id="endpoint-analyze">
+                    <div class="endpoint-header">
+                        <span class="method-badge method-post">POST</span>
+                        <span class="endpoint-path">/api/analyze/</span>
+                        <span class="endpoint-desc">Analyze a password</span>
+                    </div>
+                    <p>Analyze a password using Zero Trust principles. Returns a comprehensive security report including
+                        breach status, entropy, crack time, and a composite trust score.</p>
+
+                    <h4><i class="fas fa-arrow-right-to-bracket"></i> Request Body</h4>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>JSON</span>
+                            <button class="copy-btn" data-target="req-body">
+                                <i class="fas fa-copy"></i> Copy
+                            </button>
+                        </div>
+                        <pre id="req-body"><code>{
+  "password": "YourPasswordHere"
+}</code></pre>
+                    </div>
+
+                    <h4><i class="fas fa-arrow-right-from-bracket"></i> Response</h4>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>JSON</span>
+                            <button class="copy-btn" data-target="analyze-resp">
+                                <i class="fas fa-copy"></i> Copy
+                            </button>
+                        </div>
+                        <pre id="analyze-resp"><code>{
+  "id": 42,
+  "password_preview": "Y***e",
+  "zero_trust_score": 78,
+  "strength_label": "strong",
+  "entropy_bits": 65.4,
+  "password_length": 16,
+  "breach_count": 0,
+  "is_breached": false,
+  "hibp_api_available": true,
+  "zxcvbn_score": 4,
+  "crack_time_display": "centuries",
+  "has_uppercase": true,
+  "has_lowercase": true,
+  "has_digits": true,
+  "has_symbols": true,
+  "char_types_count": 4,
+  "suggestions": ["Great password! Keep it private and unique per site."],
+  "warnings": [],
+  "risk_level": "TRUSTED",
+  "analysis_time_ms": 312.5
+}</code></pre>
+                    </div>
+
+                    <h4><i class="fas fa-terminal"></i> Examples</h4>
+                    <div class="tabs-wrapper">
+                        <div class="tabs">
+                            <button class="tab-btn active" data-tab="curl-1">cURL</button>
+                            <button class="tab-btn" data-tab="python-1">Python</button>
+                            <button class="tab-btn" data-tab="js-1">JavaScript</button>
+                        </div>
+                        <div class="tab-content active" id="curl-1">
+                            <div class="code-block">
+                                <div class="code-header"><span>Bash</span><button class="copy-btn"
+                                        data-target="curl-analyze"><i class="fas fa-copy"></i> Copy</button></div>
+                                <pre id="curl-analyze"><code>curl -X POST http://127.0.0.1:8000/api/analyze/ \
+  -H "Content-Type: application/json" \
+  -d '{"password": "MySecurePass123!"}'</code></pre>
+                            </div>
+                        </div>
+                        <div class="tab-content" id="python-1">
+                            <div class="code-block">
+                                <div class="code-header"><span>Python</span><button class="copy-btn"
+                                        data-target="py-analyze"><i class="fas fa-copy"></i> Copy</button></div>
+                                <pre id="py-analyze"><code>import requests
+
+response = requests.post(
+    "http://127.0.0.1:8000/api/analyze/",
+    json={"password": "MySecurePass123!"}
+)
+data = response.json()
+print(f"Score: {data['zero_trust_score']}/100")
+print(f"Strength: {data['strength_label']}")
+print(f"Breached: {data['is_breached']}")</code></pre>
+                            </div>
+                        </div>
+                        <div class="tab-content" id="js-1">
+                            <div class="code-block">
+                                <div class="code-header"><span>JavaScript</span><button class="copy-btn"
+                                        data-target="js-analyze"><i class="fas fa-copy"></i> Copy</button></div>
+                                <pre id="js-analyze"><code>const response = await fetch('/api/analyze/', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({password: 'MySecurePass123!'})
+});
+const data = await response.json();
+console.log(`Score: ${data.zero_trust_score}/100`);</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- History Endpoint -->
+                <div class="api-endpoint-card glass-card" id="endpoint-history">
+                    <div class="endpoint-header">
+                        <span class="method-badge method-get">GET</span>
+                        <span class="endpoint-path">/api/history/</span>
+                        <span class="endpoint-desc">Paginated analysis history</span>
+                    </div>
+                    <p>Returns a paginated list of all past password analyses. No plain passwords are ever included in
+                        responses.</p>
+                    <div class="code-block">
+                        <div class="code-header"><span>Bash</span><button class="copy-btn" data-target="curl-hist"><i
+                                    class="fas fa-copy"></i> Copy</button></div>
+                        <pre id="curl-hist"><code>curl http://127.0.0.1:8000/api/history/?page=1</code></pre>
+                    </div>
+                </div>
+
+                <!-- Stats Endpoint -->
+                <div class="api-endpoint-card glass-card" id="endpoint-stats">
+                    <div class="endpoint-header">
+                        <span class="method-badge method-get">GET</span>
+                        <span class="endpoint-path">/api/stats/</span>
+                        <span class="endpoint-desc">Aggregated statistics</span>
+                    </div>
+                    <p>Returns aggregated stats including total analyses, breach rate, average score, and strength
+                        distribution.</p>
+                    <div class="code-block">
+                        <div class="code-header"><span>Bash</span><button class="copy-btn" data-target="curl-stats"><i
+                                    class="fas fa-copy"></i> Copy</button></div>
+                        <pre id="curl-stats"><code>curl http://127.0.0.1:8000/api/stats/</code></pre>
+                    </div>
+                </div>
+
+                <!-- Logs Endpoint -->
+                <div class="api-endpoint-card glass-card" id="endpoint-logs">
+                    <div class="endpoint-header">
+                        <span class="method-badge method-get">GET</span>
+                        <span class="endpoint-path">/api/logs/</span>
+                        <span class="endpoint-desc">API usage logs</span>
+                    </div>
+                    <p>Returns recent API call logs for monitoring endpoint usage and response times.</p>
+                    <div class="code-block">
+                        <div class="code-header"><span>Bash</span></div>
+                        <pre><code>curl http://127.0.0.1:8000/api/logs/</code></pre>
+                    </div>
+                </div>
+
+                <!-- Live Tester -->
+                <div class="api-endpoint-card glass-card" id="live-tester">
+                    <div class="endpoint-header">
+                        <span class="method-badge" style="background: linear-gradient(135deg,#7c3aed,#2563eb)">
+                            <i class="fas fa-flask"></i>
+                        </span>
+                        <span class="endpoint-path">Live API Tester</span>
+                    </div>
+                    <p>Test the analyze endpoint directly from this page.</p>
+
+                    <div class="live-tester">
+                        <div class="tester-input">
+                            <input type="password" id="testerPassword" class="tester-pw-input"
+                                placeholder="Enter a password to test...">
+                            <button class="btn-primary" id="testerBtn" onclick="runApiTest()">
+                                <i class="fas fa-paper-plane"></i> Send Request
+                            </button>
+                        </div>
+                        <div class="tester-output hidden" id="testerOutput">
+                            <div class="tester-status">
+                                <span id="testerStatus">—</span>
+                                <span id="testerTime">—</span>
+                            </div>
+                            <pre id="testerResult" class="tester-json"></pre>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+            const tabGroup = this.closest('.tabs-wrapper');
+            tabGroup.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            tabGroup.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            this.classList.add('active');
+            tabGroup.querySelector('#' + this.dataset.tab).classList.add('active');
+        });
+    });
+
+    // Copy buttons
+    document.querySelectorAll('.copy-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+            const target = document.getElementById(this.dataset.target);
+            if (target) {
+                navigator.clipboard.writeText(target.textContent.trim());
+                this.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                setTimeout(() => this.innerHTML = '<i class="fas fa-copy"></i> Copy', 2000);
+            }
+        });
+    });
+
+    // Live tester
+    async function runApiTest() {
+        const password = document.getElementById('testerPassword').value;
+        const output = document.getElementById('testerOutput');
+        const result = document.getElementById('testerResult');
+        const status = document.getElementById('testerStatus');
+        const timeEl = document.getElementById('testerTime');
+        const btn = document.getElementById('testerBtn');
+
+        if (!password) { alert('Please enter a password first.'); return; }
+
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+        output.classList.remove('hidden');
+        result.textContent = 'Loading...';
+
+        const start = Date.now();
+        try {
+            const res = await fetch('/api/analyze/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
+                body: JSON.stringify({ password })
+            });
+            const data = await res.json();
+            const elapsed = Date.now() - start;
+            status.textContent = `HTTP ${res.status} OK`;
+            status.style.color = res.ok ? '#00ff88' : '#ff2244';
+            timeEl.textContent = `${elapsed}ms`;
+            result.textContent = JSON.stringify(data, null, 2);
+        } catch (e) {
+            result.textContent = 'Error: ' + e.message;
+        }
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-paper-plane"></i> Send Request';
+    }
+
+    function getCookie(name) {
+        const cookies = document.cookie.split(';');
+        for (const c of cookies) {
+            const [k, v] = c.trim().split('=');
+            if (k === name) return decodeURIComponent(v);
+        }
+        return '';
+    }
+
+    // Sidebar link highlighting on scroll
+    const sections = document.querySelectorAll('[id]');
+    const sideLinks = document.querySelectorAll('.sidebar-link');
+    window.addEventListener('scroll', () => {
+        let current = '';
+        sections.forEach(s => {
+            if (window.scrollY >= s.offsetTop - 100) current = s.id;
+        });
+        sideLinks.forEach(l => {
+            l.classList.toggle('active', l.getAttribute('href') === '#' + current);
+        });
+    });
+</script>
+{% endblock %}

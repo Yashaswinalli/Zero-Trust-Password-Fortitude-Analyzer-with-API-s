@@ -1,0 +1,106 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Zero Trust Password Fortitude Analysis — Analyze your password strength using military-grade Zero Trust principles with real-time breach detection.">
+    <title>{% block title %}Zero Trust Password Fortitude Analysis{% endblock %}</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'analyzer/css/styles.css' %}">
+
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<!-- Animated background particles -->
+<div class="bg-particles" id="bgParticles"></div>
+<div class="grid-overlay"></div>
+
+<!-- Navbar -->
+<nav class="navbar" id="navbar">
+    <div class="nav-container">
+        <a href="{% url 'analyzer:home' %}" class="nav-brand">
+            <div class="brand-icon">
+                <i class="fas fa-shield-halved"></i>
+            </div>
+            <div class="brand-text">
+                <span class="brand-main">ZTPFA</span>
+                <span class="brand-sub">Zero Trust</span>
+            </div>
+        </a>
+
+        <div class="nav-links" id="navLinks">
+            <a href="{% url 'analyzer:home' %}" class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+                <i class="fas fa-gauge-high"></i> Dashboard
+            </a>
+            <a href="{% url 'analyzer:analyze' %}" class="nav-link {% if request.resolver_match.url_name == 'analyze' %}active{% endif %}">
+                <i class="fas fa-magnifying-glass-chart"></i> Analyze
+            </a>
+            <a href="{% url 'analyzer:history' %}" class="nav-link {% if request.resolver_match.url_name == 'history' %}active{% endif %}">
+                <i class="fas fa-clock-rotate-left"></i> History
+            </a>
+            <a href="{% url 'analyzer:api_docs' %}" class="nav-link {% if request.resolver_match.url_name == 'api_docs' %}active{% endif %}">
+                <i class="fas fa-code"></i> API Docs
+            </a>
+        </div>
+
+        <div class="nav-actions">
+            <button class="theme-toggle" id="themeToggle" title="Toggle theme">
+                <i class="fas fa-moon" id="themeIcon"></i>
+            </button>
+            <button class="nav-cta" onclick="window.location='{% url 'analyzer:analyze' %}'">
+                <i class="fas fa-bolt"></i> Analyze Now
+            </button>
+            <button class="hamburger" id="hamburger">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </div>
+</nav>
+
+<!-- Main Content -->
+<main class="main-content">
+    {% block content %}{% endblock %}
+</main>
+
+<!-- Footer -->
+<footer class="footer">
+    <div class="footer-container">
+        <div class="footer-brand">
+            <i class="fas fa-shield-halved"></i>
+            <span>Zero Trust Password Fortitude Analysis</span>
+        </div>
+        <div class="footer-links">
+            <a href="{% url 'analyzer:home' %}">Dashboard</a>
+            <a href="{% url 'analyzer:analyze' %}">Analyze</a>
+            <a href="{% url 'analyzer:history' %}">History</a>
+            <a href="{% url 'analyzer:api_docs' %}">API</a>
+            <a href="/admin/">Admin</a>
+        </div>
+        <div class="footer-info">
+            <span><i class="fas fa-lock"></i> Passwords never stored in plain text</span>
+            <span><i class="fas fa-shield-virus"></i> k-Anonymity HIBP Protection</span>
+        </div>
+        <div class="footer-copy">
+            &copy; 2024 ZTPFA &mdash; Built with Django &amp; Zero Trust Principles
+        </div>
+    </div>
+</footer>
+
+<!-- Custom JS -->
+<script src="{% static 'analyzer/js/main.js' %}"></script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,219 @@
+{% extends 'analyzer/base.html' %}
+{% load static %}
+
+{% block title %}Analysis History — Zero Trust Password Fortitude Analysis{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1 class="page-title"><i class="fas fa-clock-rotate-left"></i> Analysis History</h1>
+        <p class="page-subtitle">All past password analyses — passwords shown masked only</p>
+    </div>
+</section>
+
+<!-- Summary Stats -->
+<section class="history-stats-section">
+    <div class="container">
+        <div class="stats-grid stats-grid-3">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-database"></i></div>
+                <div class="stat-value">{{ total }}</div>
+                <div class="stat-label">Total Analyses</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon breach"><i class="fas fa-skull"></i></div>
+                <div class="stat-value">{{ breached }}</div>
+                <div class="stat-label">Breached Found</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon good"><i class="fas fa-gauge-high"></i></div>
+                <div class="stat-value">{{ avg_score }}<span class="stat-unit">/100</span></div>
+                <div class="stat-label">Average Score</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Chart -->
+{% if strength_distribution %}
+<section class="chart-section">
+    <div class="container">
+        <div class="glass-card">
+            <h2 class="card-title"><i class="fas fa-chart-bar"></i> Strength Distribution</h2>
+            <div class="chart-wrapper">
+                <canvas id="strengthChart"></canvas>
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- History Table -->
+<section class="history-table-section">
+    <div class="container">
+        <div class="glass-card">
+            <div class="table-header">
+                <h2 class="card-title"><i class="fas fa-table"></i> All Analyses</h2>
+                <div class="table-actions">
+                    <input type="text" id="tableSearch" class="search-input" placeholder="Search...">
+                    <a href="{% url 'analyzer:analyze' %}" class="btn-primary">
+                        <i class="fas fa-plus"></i> New Analysis
+                    </a>
+                </div>
+            </div>
+
+            {% if analyses %}
+            <div class="table-responsive">
+                <table class="data-table" id="historyTable">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Password</th>
+                            <th>Score</th>
+                            <th>Strength</th>
+                            <th>Breached</th>
+                            <th>Entropy</th>
+                            <th>Length</th>
+                            <th>Crack Time</th>
+                            <th>Composition</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for a in analyses %}
+                        <tr class="table-row-{{ a.strength_label }}">
+                            <td class="text-muted mono">{{ a.id }}</td>
+                            <td><span class="mono">{{ a.password_preview }}</span></td>
+                            <td>
+                                <div class="score-pill"
+                                    style="--score-pct: {{ a.zero_trust_score }}%; --score-color: {{ a.score_color }}">
+                                    <div class="score-pill-bar"></div>
+                                    <span>{{ a.zero_trust_score }}</span>
+                                </div>
+                            </td>
+                            <td><span class="badge badge-{{ a.strength_label }}">{{ a.strength_label|upper }}</span>
+                            </td>
+                            <td>
+                                {% if a.is_breached %}
+                                <span class="badge badge-critical" title="{{ a.breach_count }} times in breaches">
+                                    <i class="fas fa-skull"></i> {{ a.breach_count|default:"YES" }}x
+                                </span>
+                                {% else %}
+                                <span class="badge badge-good"><i class="fas fa-shield-check"></i> Clean</span>
+                                {% endif %}
+                            </td>
+                            <td><span class="mono text-muted">{{ a.entropy_bits }} bits</span></td>
+                            <td class="mono">{{ a.password_length }}</td>
+                            <td><span class="crack-time">{{ a.crack_time_display }}</span></td>
+                            <td>
+                                <div class="comp-icons">
+                                    <span class="comp-dot {% if a.has_uppercase %}active{% endif %}"
+                                        title="Uppercase">A</span>
+                                    <span class="comp-dot {% if a.has_lowercase %}active{% endif %}"
+                                        title="Lowercase">a</span>
+                                    <span class="comp-dot {% if a.has_digits %}active{% endif %}"
+                                        title="Digits">1</span>
+                                    <span class="comp-dot {% if a.has_symbols %}active{% endif %}"
+                                        title="Symbols">!</span>
+                                </div>
+                            </td>
+                            <td class="text-muted">{{ a.analyzed_at|date:"M d, H:i" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            {% if page_obj.has_other_pages %}
+            <div class="pagination-wrapper">
+                {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}" class="page-btn"><i
+                        class="fas fa-chevron-left"></i></a>
+                {% endif %}
+                <span class="page-info">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}" class="page-btn"><i
+                        class="fas fa-chevron-right"></i></a>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-inbox"></i>
+                <h3>No Analyses Yet</h3>
+                <p>Head over to the Analyze page to start your first analysis.</p>
+                <a href="{% url 'analyzer:analyze' %}" class="btn-primary">
+                    <i class="fas fa-bolt"></i> Analyze Now
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    {% if strength_distribution %}
+    const distData = {{ strength_distribution| safe }};
+    const labels = distData.map(d => d.strength_label.charAt(0).toUpperCase() + d.strength_label.slice(1));
+    const counts = distData.map(d => d.count);
+    const colors = {
+        critical: '#ff2244', weak: '#ff6622', fair: '#ffcc00',
+        good: '#88ff00', strong: '#00ff88', excellent: '#00d4ff'
+    };
+
+    const ctx = document.getElementById('strengthChart');
+    if (ctx) {
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Password Count',
+                    data: counts,
+                    backgroundColor: labels.map(l => colors[l.toLowerCase()] + 'aa'),
+                    borderColor: labels.map(l => colors[l.toLowerCase()]),
+                    borderWidth: 2,
+                    borderRadius: 8,
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: ctx => ` ${ctx.raw} passwords`
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: { color: '#a0aec0' },
+                        grid: { color: 'rgba(255,255,255,0.05)' }
+                    },
+                    y: {
+                        ticks: { color: '#a0aec0', stepSize: 1 },
+                        grid: { color: 'rgba(255,255,255,0.05)' }
+                    }
+                }
+            }
+        });
+    }
+    {% endif %}
+
+    // Table search
+    const searchInput = document.getElementById('tableSearch');
+    if (searchInput) {
+        searchInput.addEventListener('input', function () {
+            const term = this.value.toLowerCase();
+            document.querySelectorAll('#historyTable tbody tr').forEach(row => {
+                row.style.display = row.textContent.toLowerCase().includes(term) ? '' : 'none';
+            });
+        });
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,235 @@
+{% extends 'analyzer/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard — Zero Trust Password Fortitude Analysis{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="hero-content">
+        <div class="hero-badge">
+            <i class="fas fa-shield-virus"></i> Zero Trust Security Framework
+        </div>
+        <h1 class="hero-title">
+            Password <span class="gradient-text">Fortitude</span><br>
+            Analysis Engine
+        </h1>
+        <p class="hero-subtitle">
+            Every password is treated as <strong>untrusted until proven secure</strong>.
+            Military-grade analysis powered by zxcvbn, entropy calculation,
+            and real-time breach detection via HaveIBeenPwned.
+        </p>
+        <div class="hero-actions">
+            <a href="{% url 'analyzer:analyze' %}" class="btn-primary btn-xl">
+                <i class="fas fa-bolt"></i> Start Analysis
+            </a>
+            <a href="{% url 'analyzer:api_docs' %}" class="btn-outline btn-xl">
+                <i class="fas fa-code"></i> Explore API
+            </a>
+        </div>
+    </div>
+    <div class="hero-visual">
+        <div class="shield-ring">
+            <div class="shield-inner">
+                <i class="fas fa-shield-halved shield-icon"></i>
+                <div class="shield-score" id="heroScore">0</div>
+                <div class="shield-label">TRUST SCORE</div>
+            </div>
+            <div class="ring ring-1"></div>
+            <div class="ring ring-2"></div>
+            <div class="ring ring-3"></div>
+        </div>
+    </div>
+</section>
+
+<!-- Live Stats -->
+<section class="stats-section">
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-card" data-aos="fade-up">
+                <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
+                <div class="stat-value counter" data-target="{{ total_analyses }}">0</div>
+                <div class="stat-label">Passwords Analyzed</div>
+            </div>
+            <div class="stat-card" data-aos="fade-up" data-delay="100">
+                <div class="stat-icon breach"><i class="fas fa-triangle-exclamation"></i></div>
+                <div class="stat-value counter breach-count" data-target="{{ breached_count }}">0</div>
+                <div class="stat-label">Breached Passwords Found</div>
+            </div>
+            <div class="stat-card" data-aos="fade-up" data-delay="200">
+                <div class="stat-icon good"><i class="fas fa-gauge-high"></i></div>
+                <div class="stat-value">{{ avg_score }}<span class="stat-unit">/100</span></div>
+                <div class="stat-label">Average Trust Score</div>
+            </div>
+            <div class="stat-card" data-aos="fade-up" data-delay="300">
+                <div class="stat-icon api"><i class="fas fa-satellite-dish"></i></div>
+                <div class="stat-value">LIVE</div>
+                <div class="stat-label">HIBP API Status</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="features-section">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Zero Trust Principles in Action</h2>
+            <p class="section-subtitle">Never trust, always verify — applied to every password</p>
+        </div>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon" style="--accent: #00d4ff;">
+                    <i class="fas fa-fingerprint"></i>
+                </div>
+                <h3>k-Anonymity Breach Check</h3>
+                <p>Uses HaveIBeenPwned's API with k-Anonymity — we only send the first 5 characters of a SHA-1 hash.
+                    Your password never leaves your browser unmasked.</p>
+                <div class="feature-tag">HaveIBeenPwned API</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon" style="--accent: #a855f7;">
+                    <i class="fas fa-brain"></i>
+                </div>
+                <h3>AI-Powered Strength Analysis</h3>
+                <p>Powered by zxcvbn — trained on real-world password data — to detect patterns, keyboard walks, and
+                    common substitutions attackers exploit.</p>
+                <div class="feature-tag">zxcvbn Engine</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon" style="--accent: #f59e0b;">
+                    <i class="fas fa-calculator"></i>
+                </div>
+                <h3>Entropy Measurement</h3>
+                <p>Shannon entropy calculation measures the true randomness of your password in bits — a key metric for
+                    measuring resistance to brute-force attacks.</p>
+                <div class="feature-tag">Information Theory</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon" style="--accent: #10b981;">
+                    <i class="fas fa-shield-virus"></i>
+                </div>
+                <h3>Zero Trust Composite Score</h3>
+                <p>A 0-100 composite score combining breach status (30%), zxcvbn (30%), entropy (25%), length (10%), and
+                    character diversity (5%).</p>
+                <div class="feature-tag">Custom Algorithm</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon" style="--accent: #ef4444;">
+                    <i class="fas fa-code"></i>
+                </div>
+                <h3>REST API Access</h3>
+                <p>Full Django REST Framework API with JSON responses. Integrate password analysis into your own
+                    applications with a single POST request.</p>
+                <div class="feature-tag">DRF API</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon" style="--accent: #06b6d4;">
+                    <i class="fas fa-chart-pie"></i>
+                </div>
+                <h3>History &amp; Analytics</h3>
+                <p>Track all analyses over time with detailed stats, score distributions, breach rate trends, and
+                    exportable reports.</p>
+                <div class="feature-tag">Analytics Dashboard</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Recent Activity -->
+{% if recent_analyses %}
+<section class="recent-section">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Recent Analyses</h2>
+            <a href="{% url 'analyzer:history' %}" class="view-all-link">View All <i class="fas fa-arrow-right"></i></a>
+        </div>
+        <div class="recent-table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Password</th>
+                        <th>Score</th>
+                        <th>Strength</th>
+                        <th>Breached</th>
+                        <th>Crack Time</th>
+                        <th>Analyzed</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in recent_analyses %}
+                    <tr>
+                        <td><span class="mono">{{ a.password_preview }}</span></td>
+                        <td>
+                            <div class="score-badge" style="--score-color: {{ a.score_color }}">
+                                {{ a.zero_trust_score }}
+                            </div>
+                        </td>
+                        <td><span class="badge badge-{{ a.strength_label }}">{{ a.strength_label|upper }}</span></td>
+                        <td>
+                            {% if a.is_breached %}
+                            <span class="badge badge-critical"><i class="fas fa-skull"></i> YES</span>
+                            {% else %}
+                            <span class="badge badge-good"><i class="fas fa-check"></i> CLEAN</span>
+                            {% endif %}
+                        </td>
+                        <td><span class="mono text-muted">{{ a.crack_time_display }}</span></td>
+                        <td class="text-muted">{{ a.analyzed_at|timesince }} ago</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- CTA Section -->
+<section class="cta-section">
+    <div class="container">
+        <div class="cta-card">
+            <div class="cta-content">
+                <h2>Is Your Password Truly Secure?</h2>
+                <p>Don't assume — analyze. Zero Trust means every password must prove its strength.</p>
+                <a href="{% url 'analyzer:analyze' %}" class="btn-primary btn-xl">
+                    <i class="fas fa-shield-halved"></i> Analyze My Password
+                </a>
+            </div>
+            <div class="cta-decoration">
+                <div class="cta-rings">
+                    <div class="cta-ring"></div>
+                    <div class="cta-ring"></div>
+                    <div class="cta-ring"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Animate hero score
+        let heroScore = 0;
+        const heroScoreEl = document.getElementById('heroScore');
+        const interval = setInterval(() => {
+            heroScore += 2;
+            if (heroScore >= 87) { heroScore = 87; clearInterval(interval); }
+            heroScoreEl.textContent = heroScore;
+        }, 20);
+
+        // Counter animation
+        document.querySelectorAll('.counter').forEach(el => {
+            const target = parseInt(el.dataset.target) || 0;
+            let current = 0;
+            const step = Math.max(1, Math.ceil(target / 60));
+            const timer = setInterval(() => {
+                current = Math.min(current + step, target);
+                el.textContent = current;
+                if (current >= target) clearInterval(timer);
+            }, 30);
+        });
+    });
+</script>
+{% endblock %}

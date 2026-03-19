@@ -1,0 +1,215 @@
+{% extends 'analyzer/base.html' %}
+{% load static %}
+
+{% block title %}Analyze Password — Zero Trust Password Fortitude Analysis{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1 class="page-title"><i class="fas fa-magnifying-glass-chart"></i> Password Analyzer</h1>
+        <p class="page-subtitle">Zero Trust Analysis — Never trust, always verify</p>
+    </div>
+</section>
+
+<section class="analyze-section">
+    <div class="container">
+        <div class="analyze-layout">
+
+            <!-- Input Panel -->
+            <div class="analyze-input-panel">
+                <div class="glass-card">
+                    <h2 class="card-title"><i class="fas fa-key"></i> Enter Password</h2>
+                    <p class="card-desc">Your password is analyzed locally and via secure k-Anonymity API. It is never
+                        stored in plain text.</p>
+
+                    <form id="analyzeForm" method="post" action="{% url 'analyzer:analyze' %}">
+                        {% csrf_token %}
+                        <div class="input-group">
+                            <div class="password-input-wrapper">
+                                <input type="password" id="passwordInput" name="password" class="password-input"
+                                    placeholder="Enter password to analyze..." autocomplete="off" spellcheck="false"
+                                    maxlength="500">
+                                <button type="button" class="toggle-visibility" id="toggleVisibility"
+                                    title="Show/Hide password">
+                                    <i class="fas fa-eye" id="eyeIcon"></i>
+                                </button>
+                            </div>
+
+                            <!-- Real-time strength meter -->
+                            <div class="strength-meter-wrapper">
+                                <div class="strength-bar-container">
+                                    <div class="strength-bar-fill" id="strengthBar"></div>
+                                </div>
+                                <div class="strength-info">
+                                    <span class="strength-label-text" id="strengthLabel">Enter a password above</span>
+                                    <span class="entropy-text" id="entropyText"></span>
+                                </div>
+                            </div>
+
+                            <!-- Character requirements -->
+                            <div class="char-requirements">
+                                <div class="req-item" id="req-length"><i class="fas fa-circle-xmark"></i> 12+ characters
+                                </div>
+                                <div class="req-item" id="req-upper"><i class="fas fa-circle-xmark"></i> Uppercase (A-Z)
+                                </div>
+                                <div class="req-item" id="req-lower"><i class="fas fa-circle-xmark"></i> Lowercase (a-z)
+                                </div>
+                                <div class="req-item" id="req-digit"><i class="fas fa-circle-xmark"></i> Numbers (0-9)
+                                </div>
+                                <div class="req-item" id="req-symbol"><i class="fas fa-circle-xmark"></i> Symbols (!@#$)
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-primary btn-full" id="analyzeBtn">
+                            <i class="fas fa-shield-halved"></i>
+                            <span id="btnText"> Run Zero Trust Analysis</span>
+                            <div class="btn-loader hidden" id="btnLoader">
+                                <div class="spinner-sm"></div>
+                            </div>
+                        </button>
+                    </form>
+
+                    <div class="privacy-note">
+                        <i class="fas fa-lock"></i>
+                        <span>Uses k-Anonymity — only a password prefix hash is sent to HaveIBeenPwned</span>
+                    </div>
+                </div>
+
+                <!-- Security Tips -->
+                <div class="glass-card tips-card">
+                    <h3><i class="fas fa-lightbulb"></i> Security Tips</h3>
+                    <ul class="tips-list">
+                        <li><i class="fas fa-check-circle"></i> Use at least 16 characters for strong security</li>
+                        <li><i class="fas fa-check-circle"></i> Combine letters, numbers, and symbols</li>
+                        <li><i class="fas fa-check-circle"></i> Avoid dictionary words and names</li>
+                        <li><i class="fas fa-check-circle"></i> Use a unique password for every account</li>
+                        <li><i class="fas fa-check-circle"></i> Consider using a password manager</li>
+                        <li><i class="fas fa-check-circle"></i> Enable 2FA wherever possible</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Results Panel -->
+            <div class="analyze-results-panel" id="resultsPanel">
+
+                <!-- Placeholder state -->
+                <div class="results-placeholder" id="resultsPlaceholder">
+                    <div class="placeholder-icon">
+                        <i class="fas fa-shield-halved"></i>
+                    </div>
+                    <h3>Awaiting Analysis</h3>
+                    <p>Enter a password and click "Run Zero Trust Analysis" to see detailed security results.</p>
+                </div>
+
+                <!-- Results (hidden until analysis runs) -->
+                <div class="results-content hidden" id="resultsContent">
+
+                    <!-- Score Gauge -->
+                    <div class="glass-card score-card">
+                        <div class="score-layout">
+                            <div class="gauge-wrapper">
+                                <canvas id="scoreGauge" width="200" height="200"></canvas>
+                                <div class="gauge-center">
+                                    <div class="gauge-score" id="gaugeScore">0</div>
+                                    <div class="gauge-label">/ 100</div>
+                                </div>
+                            </div>
+                            <div class="score-details">
+                                <div class="risk-badge" id="riskBadge">ANALYZING...</div>
+                                <h3 class="strength-display" id="strengthDisplay">—</h3>
+                                <div class="score-meta">
+                                    <div class="meta-item">
+                                        <i class="fas fa-clock"></i>
+                                        <span>Crack time: <strong id="crackTime">—</strong></span>
+                                    </div>
+                                    <div class="meta-item">
+                                        <i class="fas fa-ruler"></i>
+                                        <span>Length: <strong id="pwLength">—</strong> chars</span>
+                                    </div>
+                                    <div class="meta-item">
+                                        <i class="fas fa-wave-square"></i>
+                                        <span>Entropy: <strong id="entropyBits">—</strong> bits</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Breach Status -->
+                    <div class="glass-card breach-card" id="breachCard">
+                        <div class="breach-layout">
+                            <div class="breach-icon" id="breachIcon">
+                                <i class="fas fa-shield-halved"></i>
+                            </div>
+                            <div class="breach-info">
+                                <h3 id="breachTitle">Checking HaveIBeenPwned...</h3>
+                                <p id="breachDesc">Verifying against breach database using k-Anonymity</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Character Composition -->
+                    <div class="glass-card composition-card">
+                        <h3><i class="fas fa-puzzle-piece"></i> Character Composition</h3>
+                        <div class="composition-grid">
+                            <div class="comp-item" id="comp-upper">
+                                <i class="fas fa-font"></i>
+                                <span>Uppercase</span>
+                                <div class="comp-status"><i class="fas fa-xmark"></i></div>
+                            </div>
+                            <div class="comp-item" id="comp-lower">
+                                <i class="fas fa-font" style="font-size:0.8em"></i>
+                                <span>Lowercase</span>
+                                <div class="comp-status"><i class="fas fa-xmark"></i></div>
+                            </div>
+                            <div class="comp-item" id="comp-digit">
+                                <i class="fas fa-hashtag"></i>
+                                <span>Numbers</span>
+                                <div class="comp-status"><i class="fas fa-xmark"></i></div>
+                            </div>
+                            <div class="comp-item" id="comp-symbol">
+                                <i class="fas fa-at"></i>
+                                <span>Symbols</span>
+                                <div class="comp-status"><i class="fas fa-xmark"></i></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Warnings -->
+                    <div class="glass-card warnings-card hidden" id="warningsCard">
+                        <h3><i class="fas fa-triangle-exclamation"></i> Security Warnings</h3>
+                        <ul class="warnings-list" id="warningsList"></ul>
+                    </div>
+
+                    <!-- Suggestions -->
+                    <div class="glass-card suggestions-card" id="suggestionsCard">
+                        <h3><i class="fas fa-wand-magic-sparkles"></i> Recommendations</h3>
+                        <ul class="suggestions-list" id="suggestionsList"></ul>
+                    </div>
+
+                    <!-- Analysis Info -->
+                    <div class="analysis-meta-bar" id="analysisMetaBar">
+                        <span><i class="fas fa-stopwatch"></i> <span id="analysisTime">—</span>ms</span>
+                        <span><i class="fas fa-database"></i> Saved to history</span>
+                        <a href="{% url 'analyzer:history' %}" class="meta-link">View History <i
+                                class="fas fa-arrow-right"></i></a>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% if result %}
+<!-- Server-side result -->
+<script>
+    window.serverResult = {{ result | safe }};
+</script>
+{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'analyzer/js/analyze.js' %}"></script>
+{% endblock %}
